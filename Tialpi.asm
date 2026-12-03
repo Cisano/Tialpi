@@ -146,12 +146,12 @@ TempY ds 1
 TempZ ds 1
 Tmp ds 1
 Temp ds 1
+GameStuffs ds 1
 NextGameStuffs ds 1
-ColorMessage ds 1
 ;*************************
 ;DON'T CHANGE THIS!!!
 LeftDigitScore ds 1
-GameStuffs ds 1 ;SOMETHING MUST BE HERE AMONG THE DIGIT SCORE!
+ColorMessage ds 1 ;SOMETHING MUST BE HERE AMONG THE DIGIT SCORE!
 RightDigitScore ds 1
 ;DON'T CHANGE THIS!!!
 ;*************************
