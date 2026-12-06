@@ -73,7 +73,7 @@ setScorePointers
 ; MACRO DRAW MESSAGE
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     MAC DRAW_MESSAGE
-    lda ColorMessage ;#YELLOW_8
+    lda ColorMessage
     sta COLUP0
     sta COLUP1
 
@@ -134,11 +134,6 @@ other
     jsr SoundEffectCH0
     jmp .endCH0
 
-;.whichSoundCH0
-;    ldy IdSfx_CH0
-;    cpy #TURN_OFF_AUDIO
-;    beq .endCH0
-
 .playCH0
     lda TableSfxLow,y
     sta SoundDataLow0
@@ -164,11 +159,6 @@ other
 .continuePlayCH1
     jsr SoundEffectCH1
     jmp .endCH1
-
-;.whichSoundCH1
-;    ldy IdSfx_CH1
-;    cpy #TURN_OFF_AUDIO
-;    beq .endCH1
 
 .playCH1
     lda TableSfxLow,y
