@@ -22,7 +22,7 @@
     include "my_macro.h"
     include "joystick_macro.h"
 
-NTSC = 0 ; PAL = 0
+NTSC = 1 ; PAL = 0
 
 	IF NTSC
 ;NTSC COLORS
