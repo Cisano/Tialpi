@@ -22,46 +22,42 @@
     include "my_macro.h"
     include "joystick_macro.h"
 
-NTSC = 1 ; PAL = 0
+NTSC = 0 ; PAL = 0
 
 	IF NTSC
 ;NTSC COLORS
 BLACK = $00
 RED = $42
 RED_LIGHT = $44
+BLU_UFO = $94
 WHITE = $0E
-GRAY_1 = $01
 GREEN = $C4
-YELLOW_4 = $16
-YELLOW_7 = $1C
+YELLOW_3 = $16
 YELLOW_8 = $1E
 VIOLET_CAP = $88
 LIGHT_GREEN = $C8
 DARK_GREEN = $CA
 FIELD_GREEN = $CC
 BROWN_YELLOW = $FE
-COLOR_BRICKS = $F0
 LIGHT_BLUE = $AE
 COLOR_LOGO = $0E
-BACKGROUND_LOGO = $C0
-
 	ELSE
 ;PAL COLORS
 BLACK = $00
 RED = $42
 RED_LIGHT = $44
+BLU_UFO = $B4
 WHITE = $0E
-GREEN = $56
-YELLOW_8 = $2E
+GREEN = $54
+YELLOW_3 = $26
+YELLOW_8 = $2C
 VIOLET_CAP = $D6
 LIGHT_GREEN = $58
 DARK_GREEN = $58
 FIELD_GREEN = $5A
 BROWN_YELLOW = $2C
-COLOR_BRICKS = $22
-LIGHT_BLUE = $9C
+LIGHT_BLUE = $9A
 COLOR_LOGO = $0E
-BACKGROUND_LOGO = $C0
 	ENDIF
 
 TRUE =					#255
@@ -397,7 +393,7 @@ abosoluteTimer
 	lda TimerForAll
 	and #%00000110
 	beq giallo
-	tax
+	ldx #YELLOW_3
 giallo
 	stx ColorMessage
 ;;;;;;;;;;;;;;;;;;;;;;;;
@@ -1116,8 +1112,7 @@ drawShooter
 	lda #$80
 	sta PF2
 	lda #BLACK
-	SLEEP #4
-	dex
+	SLEEP #6
 	sta COLUPF
 	dey
 	bpl drawShooter
@@ -2444,12 +2439,12 @@ Ufo
 ;	.byte $10 ; |   X    |
 ColorUfo
 	.byte $00
-	.byte $0E
-	.byte $0E
-	.byte $0E
-	.byte $92
-	.byte $92
-	.byte $92
+	.byte #WHITE
+	.byte #WHITE
+	.byte #WHITE
+	.byte #BLU_UFO ;$92
+	.byte #BLU_UFO ;$92
+	.byte #BLU_UFO ;$92
 ;ColorExplosion
 ;	.byte $AE
 ;	.byte $AA
