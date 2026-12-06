@@ -182,9 +182,18 @@ Coord_X_M1 ds 1
 Coord_X_Ball ds 1
 
 PerfectRound ds 1
+NumClayForRound ds 1
+;*************************
+;this var fix a bad bug in the game
+;without this var, if you hit the
+;penultimate clay and the last clay
+;is not on the screen, it never comes
+;on the screen and inm this case it is
+;impossibile to have a perfect round
+NrClayReallyDead ds 1
+;*************************
 MessageToShow ds 1
 CurrentRound ds 1
-NumClayForRound ds 1
 BooleanFireButton ds 1
 BooleanFireGun ds 1
 BooleanDrawShoot ds 1
@@ -492,6 +501,9 @@ preStartGame
 	sta GameStuffs ;music is over then start game
 	lda #0
 	sta PerfectRound
+	lda #NUM_CLAY_FOR_ROUND ;#25
+	sta NumClayForRound
+	sta NrClayReallyDead
 	jmp Loopa
 ;*********************************************
 ;*********************************************
@@ -499,7 +511,7 @@ preStartGame
 startGame
 ;GameStuffs=4
 	JOY_SHOOT_MACRO
-	lda NumClayForRound ;decreased in nextElement subroutine
+	lda NrClayReallyDead
 	bne jmpIfAlive ;not zero then continue game
 ;check if all clays are gone offscreen
 	lda Pointer_GRP1_Low
@@ -557,17 +569,6 @@ perfectRound
 	sta Pointer_ViewFinder_Left_Low
 	sta Pointer_ViewFinder_Right_Low
 ;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;
-;prepare Ufo Target Bonus
-;prepareTargetBonus
-;	ldx #255 ;-1 - from right to left
-;	lda TimerForAll
-;	and #%00000001
-;	bne negative
-;	ldx #1 ;from left to right
-;negative
-;	stx DirectionGRP1
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;
 	ldx #SPEED_TARGET_BONUS ;2fps
 ;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -643,8 +644,6 @@ endRound
 	sta GameStuffs
 	jmp Loopa
 setPause
-	;lda #NUM_CLAY_FOR_ROUND ;#25
-	;sta NumClayForRound
 	lda #TIMER_START_GAME
 	sta TimerExitClay
 	lda #SET_MUSIC ;#2
@@ -727,7 +726,7 @@ randomTimer
 storeTimerExitClay
 	sta TimerExitClay
 ;check numbers of clay
-	lda NumClayForRound
+	lda NrClayReallyDead ;NumClayForRound
 	beq updateViewFinders
 ;********************************************
 ;Alive(X) is the trigger for create a new one
@@ -743,9 +742,9 @@ manageClayGRP1
 	lda TempY
 	sta Pointer_GRP1_Low
 ;set sound
-	lda #ID_SFX_LAUNCH_CLAY
-	sta IdSfx_CH0
-	dec NumClayForRound
+	;lda #ID_SFX_LAUNCH_CLAY
+	;sta IdSfx_CH0
+	;dec NumClayForRound
 	jmp updateViewFinders
 
 preManageClayM1
@@ -757,9 +756,9 @@ manageClayM1
 	lda TempY
 	sta Pointer_M1_Low
 ;set sound
-	lda #ID_SFX_LAUNCH_CLAY
-	sta IdSfx_CH0
-	dec NumClayForRound
+	;lda #ID_SFX_LAUNCH_CLAY
+	;sta IdSfx_CH0
+	;dec NumClayForRound
 	jmp updateViewFinders
 
 preManageClayBALL
@@ -771,9 +770,9 @@ manageClayBALL
 	lda TempY
 	sta Pointer_BALL_Low
 ;set sound
-	lda #ID_SFX_LAUNCH_CLAY
-	sta IdSfx_CH0
-	dec NumClayForRound
+	;lda #ID_SFX_LAUNCH_CLAY
+	;sta IdSfx_CH0
+	;dec NumClayForRound
 ;********************************************
 updateViewFinders
 ;********************************************
@@ -1367,8 +1366,10 @@ N1Minus
     cpx TempZ ;N3
     bcc endCompare ; min < N3
 	lda Pointer_BALL_Low
-
-;old sort but with a problem if 2 clays was set on MAX_DISTANCE
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;old sort with a problem. if 2 clays
+;was set on MAX_DISTANCE the VF follows
+;one of them going up
 ;;find the nearest
 ;    lda Pointer_GRP1_Low
 ;	ldx TempX ;N1
@@ -1380,6 +1381,7 @@ N1Minus
 ;    cpx TempZ ;N3
 ;    bcc endCompare ; min < N3
 ;	lda Pointer_BALL_Low
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 endCompare
 	rts
 ;*********************************************
@@ -1459,6 +1461,12 @@ resetPositionClay
 	sta AliveGRP1,x
 	lda #COORD_Y_BEGIN
 	sta TempY ;Pointer_GRP1_Low,x not possible use it but means that
+
+;important!!!! counter for really dead clay
+	lda NrClayReallyDead
+	beq comeBack
+	dec NrClayReallyDead
+comeBack
 	rts ;after reset clay exit
 ;*****************************
 ;move the clay in X
@@ -1507,6 +1515,17 @@ exitFromMoveIt
 ;X is setted by manageClay subroutine :)
 ;*********************************************
 nextElement
+;if all clay instnzied then no more another
+	lda NumClayForRound
+	bne continueNextElement
+;necessary because nextElement is called even
+;there is the last clay on screen and TempY
+;become dirty and not permits to pass the round
+	lda #COORD_Y_BEGIN
+	sta TempY; Pointer_X_Low
+	rts
+
+continueNextElement
 	ldy TimerForAll
 	lda inGame,y ;seed ... must start somewhere ;)
  ;get random value
@@ -1551,6 +1570,9 @@ setBegin
 	sta AliveGRP1,x
 	lda #COORD_Y_BEGIN
 	sta TempY; Pointer_X_Low
+	lda #ID_SFX_LAUNCH_CLAY
+	sta IdSfx_CH0
+	dec NumClayForRound
 exitNextElement
 	rts
 ;*********************************************
@@ -1597,9 +1619,6 @@ initVariables
 
 ;random every roun and the begin
 resetClays
-	lda #NUM_CLAY_FOR_ROUND ;#25
-	sta NumClayForRound
-
 	ldx #0
 	jsr resetPositionClay
 	ldx #1
